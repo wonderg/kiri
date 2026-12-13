@@ -286,8 +286,8 @@ impl Guest {
         if !opts.console && opts.console_log.is_none() {
             cmdline.push_str(" quiet loglevel=0");
         } else if !opts.console {
-            // Keep warnings and oopses even in release builds.
-            cmdline.push_str(" quiet loglevel=4");
+            // Linux prints messages below the threshold. Warnings are level 4.
+            cmdline.push_str(" quiet loglevel=5");
         }
         // How much swap the agent keeps on the data disk (#326).
         if let Some(mib) = opts.swap_mib.filter(|_| opts.data_disk) {
@@ -791,6 +791,42 @@ mod tests {
         {
             let host = Guest::kernel_cmdline(&BootOptions::default());
             assert_eq!(host.split(' ').any(|word| word == "tsc=reliable"), cfg!(target_arch = "x86_64"), "{host}");
+        }
+    }
+
+    #[test]
+    fn the_saved_guest_console_includes_warnings() {
+        let cases: [(BootOptions, &[&str]); 3] = [
+            (
+                BootOptions {
+                    console_log: Some("guest-console.log".into()),
+                    ..Default::default()
+                },
+                &["quiet", "loglevel=5"],
+            ),
+            (BootOptions::default(), &["quiet", "loglevel=0"]),
+            (
+                BootOptions {
+                    console: true,
+                    ..Default::default()
+                },
+                &[],
+            ),
+        ];
+
+        for x86_64 in [false, true] {
+            for (opts, expected) in &cases {
+                let cmdline = Guest::kernel_cmdline_for(opts, x86_64);
+                let tokens: Vec<_> = cmdline
+                    .split_ascii_whitespace()
+                    .filter(|&token| token == "quiet" || token.starts_with("loglevel="))
+                    .collect();
+                assert_eq!(
+                    tokens.as_slice(),
+                    *expected,
+                    "x86_64={x86_64}, cmdline={cmdline}"
+                );
+            }
         }
     }
 

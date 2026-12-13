@@ -770,6 +770,7 @@ crates/kiri/src/daemon/engine.rs::attach_on_exited_container_buffers_early_stdin
 stdin-restart-exited	#1399	docker start -ai on an already-exited container hung because stdin sent right behind /attach before /start was dropped
 crates/kiri/src/daemon/api.rs::docker_info_reports_memory_while_the_vm_sleeps	#1215	/info reported MemTotal 0 while the VM slept, so docker info said 0B and minikube refused to start
 crates/kiri/src/guest.rs::an_intel_guest_trusts_the_tsc	#1249	an Intel guest under load marked the TSC unstable and switched to the emulated HPET, so every clock read exited to the host
+crates/kiri/src/guest.rs::the_saved_guest_console_includes_warnings	#1368	the guest console log suppressed kernel warnings because loglevel=4 excluded severity 4
 exec-tty-closed-stdio-exit	#1289	a tty exec that closed its standard streams and went on running died of SIGHUP (exit code 129) when the guest agent closed its PTY master on the first EIO
 tests/ui/confirm-long-name.js	#1321	the remove dialog's question ran past the dialog for a name with no spaces, such as an anonymous volume's 64-character hash
 crates/kiri-image/src/registry.rs::platform_with_only_an_os_runs_on_the_host_cpu	#1333	A platform naming only an OS (docker pull --platform linux) was read as the architecture "linux", so the pull found no matching image instead of taking the engine's CPU as Docker does
